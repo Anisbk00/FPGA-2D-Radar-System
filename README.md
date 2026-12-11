@@ -138,11 +138,6 @@ The hardware components were simulated using ModelSim before integration into th
 
 The project report documents component-level testing, FPGA implementation, sensor acquisition, servo control and final VGA visualization on the DE1-SoC development board.
 
-## Acknowledgements
-
-The project uses the DE1-SoC reference platform and existing VGA subsystem components. Third-party components remain subject to their respective licensing terms.
-
-## Author
 
 **Anis BEN KHALIFA**
 
