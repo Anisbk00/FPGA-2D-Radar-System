@@ -1,146 +1,30 @@
-# FPGA-Based 2D Radar System
+# FPGA 2D radar
 
-## Overview
+An ultrasonic scanning demonstrator developed during the hardware/software co-design module at ESIEA. Two custom VHDL peripherals handle distance measurement and servo positioning; a Nios II application draws the radar display on VGA.
 
-A 2D ultrasonic radar demonstrator developed on the DE1-SoC FPGA platform as part of the Embedded Architectures and Hardware/Software Co-Design module at ESIEA.
+## Design
 
-The system combines custom VHDL hardware components with embedded C software running on a Nios II soft-core processor to detect obstacles and visualize their positions on a VGA display.
+The HC-SR04 measures distance while a servomotor sweeps from 0 to 180 degrees. Both peripherals connect to Nios II through Avalon-MM. The C application writes directly to a 320 × 240 RGB565 framebuffer and converts angle/distance pairs to screen coordinates.
 
-## Features
+| Source | Purpose |
+| --- | --- |
+| [telemetre_us_HC_SR04.vhd](VHDL/telemetre_us_HC_SR04.vhd) | Ultrasonic trigger and echo measurement |
+| [telemetre_us_Avalon.vhd](VHDL/telemetre_us_Avalon.vhd) | Avalon-MM sensor interface |
+| [servomoteur.vhd](VHDL/servomoteur.vhd) | Servo PWM |
+| [IP_Servo_Avalon.vhd](VHDL/IP_Servo_Avalon.vhd) | Avalon-MM servo interface |
+| [telemetre.c](C/telemetre.c) | Scanning, coordinate conversion and VGA drawing |
 
-- Ultrasonic distance measurement using the HC-SR04 sensor.
-- 180-degree servo-controlled scanning.
-- Custom VHDL intellectual property (IP) cores.
-- PWM-based servomotor control.
-- Avalon-MM memory-mapped peripheral interfaces.
-- Embedded C software running on Nios II.
-- Real-time obstacle visualization on a VGA display.
-- Polar-to-Cartesian coordinate conversion.
-- Direct framebuffer access using RGB565 pixel encoding.
-- Hardware simulation and validation using ModelSim.
+The design uses a 50 MHz clock. The application accepts measurements between 2 and 400 cm.
 
-## Technologies
+## Hardware and tools
 
-| Category | Technologies |
-|---|---|
-| Programming language | C |
-| Hardware description language | VHDL |
-| Development board | DE1-SoC |
-| FPGA | Cyclone V |
-| Processor | Nios II |
-| Communication bus | Avalon-MM |
-| Sensor | HC-SR04 |
-| Display | VGA, RGB565 |
-| Development tools | Quartus Prime, Platform Designer, ModelSim, Nios II SBT |
+- Terasic DE1-SoC (Cyclone V), HC-SR04, servo and VGA display
+- Quartus Prime, Platform Designer, Nios II software tools and ModelSim
 
-## System Architecture
+Open [DE1_SoC_ADC.qpf](DE1_SoC_ADC.qpf) in Quartus and inspect the [Platform Designer system](Qsys/DE1_SoC_QSYS.qsys). The C application needs a Nios II BSP generated for this system; the BSP is not included. The repository also contains a time-limited FPGA programming file.
 
-```text
-HC-SR04 Ultrasonic Sensor
-          |
-Ultrasonic Measurement IP (VHDL)
-          |
-      Avalon-MM
-          |
-    Nios II Processor
-          |
-          +-- Servo Control IP (VHDL)
-          |          |
-          |       Servomotor
-          |
-          +-- Embedded C Application
-                     |
-                Framebuffer
-                     |
-                VGA Display
-```
+## Validation
 
-## Hardware Implementation
+The hardware blocks were simulated with ModelSim before integration on the DE1-SoC board. The [project report](compte_rendue_radar_2d.pdf) describes the implementation and hardware tests.
 
-The hardware architecture integrates two custom peripheral components operating with a 50 MHz clock.
-
-### Ultrasonic Measurement IP
-
-- Generation of the sensor trigger signal.
-- Measurement of the echo pulse duration.
-- Clock-cycle counting.
-- Conversion of echo duration into distance in centimeters.
-- Avalon-MM interface for processor access.
-
-### Servomotor Control IP
-
-- PWM signal generation.
-- Angle-dependent pulse-width configuration.
-- Position control between 0 and 180 degrees.
-- Avalon-MM write interface.
-
-## Software Implementation
-
-The embedded C application coordinates sensor acquisition, servo positioning and graphical visualization.
-
-The software implements:
-
-- Memory-mapped peripheral access through IORD and IOWR.
-- Bidirectional angular scanning.
-- Measurement validation.
-- Direct framebuffer manipulation.
-- RGB565 pixel encoding.
-- Bresenham line drawing.
-- Midpoint-based semicircle drawing.
-- Polar-to-Cartesian coordinate conversion.
-- Graphical representation of detected obstacles.
-
-## Repository Structure
-
-```text
-FPGA-2D-Radar-System/
-├── C/
-│   └── telemetre.c
-├── VHDL/
-│   ├── DE1_SoC_Basic_Nios2_SOC.vhd
-│   ├── IP_Servo_Avalon.vhd
-│   ├── servomoteur.vhd
-│   ├── telemetre_us_Avalon.vhd
-│   └── telemetre_us_HC_SR04.vhd
-├── Qsys/
-│   ├── Char_Buf_Subsystem.qsys
-│   ├── DE1_SoC_QSYS.qsys
-│   └── VGA_Subsystem.qsys
-├── DE1_SoC_ADC.qpf
-├── DE1_SoC_ADC.qsf
-└── README.md
-```
-
-## Technical Specifications
-
-| Parameter | Value |
-|---|---|
-| FPGA clock frequency | 50 MHz |
-| Angular scanning range | 0–180 degrees |
-| Sensor measurement range | 2–400 cm |
-| Trigger pulse duration | 10 µs |
-| Framebuffer resolution | 320 × 240 pixels |
-| Pixel format | RGB565 |
-
-## Technical Challenges
-
-- Designing and validating custom hardware IP cores.
-- Integrating peripherals through Avalon-MM.
-- Synchronizing sensor acquisition and servo control.
-- Managing FPGA memory resource constraints.
-- Resolving BSP generation and video driver issues.
-- Implementing graphical visualization directly in embedded C.
-- Integrating hardware and software components into a complete embedded system.
-
-## Development and Validation
-
-The hardware components were simulated using ModelSim before integration into the Nios II system through Platform Designer.
-
-The project report documents component-level testing, FPGA implementation, sensor acquisition, servo control and final VGA visualization on the DE1-SoC development board.
-
-
-**Anis BEN KHALIFA**
-
-Engineering Student — Embedded Systems
-
-ESIEA — Academic Year 2026–2027
+Academic mini-project, ESIEA, 2026.
